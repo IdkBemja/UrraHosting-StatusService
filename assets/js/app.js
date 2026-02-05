@@ -10,7 +10,8 @@ $(document).ready(function() {
 function checkStatus() {
     const services = [
         { name: "Dashboard", url: "https://dashboard.urrahosting.cl/api/v1/health" },
-        { name: "Hosting Web", url: "https://coolify.urrahosting.cl/api/v1/health" }
+        { name: "Hosting Web", url: "https://coolify.urrahosting.cl/api/v1/health" },
+        { name: "WebMail", url: "https://webmail.urrahosting.cl/api/v1/health"}
     ];
 
     let results = [];
@@ -86,7 +87,7 @@ function updateUI(results) {
         // Todos están OK
         bannerClass = 'service-status-okey';
         bannerText = 'Todos Los Servicios Están Operativos';
-    } else if (offlineCount === 1) {
+    } else if (offlineCount >= 1) {
         // Uno falla - degradado
         bannerClass = 'service-status-degraded';
         bannerText = 'Uno o Más Servicios Están Degradados';
