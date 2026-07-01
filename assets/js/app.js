@@ -10,8 +10,8 @@ $(document).ready(function() {
 function checkStatus() {
     const services = [
         { name: "Dashboard", url: "https://dashboard.urrahosting.cl/api/v1/health" },
-        { name: "Hosting Web", url: "https://coolify.urrahosting.cl/api/v1/health" },
-        { name: "WebMail", url: "https://webmail.urrahosting.cl/api/v1/health"}
+        { name: "Hosting Web", url: "https://dns1.urrahosting.cl/api/v1/health" },
+        { name: "KiroCodex", url: "https://chatkiro.urrahosting.cl/api/v1/health"}
     ];
 
     let results = [];
