@@ -23,15 +23,9 @@ function probeReachable(url, timeoutMs) {
 
 function checkStatus() {
     const services = [
-<<<<<<< Updated upstream
         { name: "Dashboard", url: "https://dashboard.urrahosting.cl/api/v1/health" },
         { name: "Hosting Web", url: "https://dns1.urrahosting.cl/api/v1/health" },
-        { name: "KiroCodex", url: "https://chatkiro.urrahosting.cl/api/v1/health"}
-=======
         { name: "Sitio Web (urrahosting.cl)", url: "https://www.urrahosting.cl/health" },
-        { name: "Panel de Control (Dashboard)", url: "https://dashboard.urrahosting.cl/api/v1/health" },
-        { name: "Orquestador (Coolify)", url: "https://coolify.urrahosting.cl/api/v1/health" }
->>>>>>> Stashed changes
     ];
 
     let results = [];
