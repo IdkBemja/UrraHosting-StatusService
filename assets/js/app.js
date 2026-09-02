@@ -7,11 +7,31 @@ $(document).ready(function() {
     setInterval(checkStatus, 60000); // Check every 60 seconds
 });
 
+// Comprueba si un servidor responde a nivel de red usando fetch en modo "no-cors".
+// Limitación importante: una respuesta "opaque" no permite distinguir un HTTP 200
+// de un 404 o 500 (el navegador oculta el cuerpo y el código de estado); solo indica
+// que la petición llegó al servidor sin error de red/DNS/TLS. Se usa únicamente como
+// respaldo cuando $.ajax falla por falta de la cabecera CORS en la respuesta.
+function probeReachable(url, timeoutMs) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(url, { method: 'GET', mode: 'no-cors', signal: controller.signal })
+        .then(() => true)
+        .catch(() => false)
+        .finally(() => clearTimeout(timeoutId));
+}
+
 function checkStatus() {
     const services = [
+<<<<<<< Updated upstream
         { name: "Dashboard", url: "https://dashboard.urrahosting.cl/api/v1/health" },
         { name: "Hosting Web", url: "https://dns1.urrahosting.cl/api/v1/health" },
         { name: "KiroCodex", url: "https://chatkiro.urrahosting.cl/api/v1/health"}
+=======
+        { name: "Sitio Web (urrahosting.cl)", url: "https://www.urrahosting.cl/health" },
+        { name: "Panel de Control (Dashboard)", url: "https://dashboard.urrahosting.cl/api/v1/health" },
+        { name: "Orquestador (Coolify)", url: "https://coolify.urrahosting.cl/api/v1/health" }
+>>>>>>> Stashed changes
     ];
 
     let results = [];
@@ -50,25 +70,38 @@ function checkStatus() {
                     updateUI(results);
                 }
             },
-            error: function(error) {
-                const timestamp = new Date().toLocaleTimeString('es-ES');
-                
-                results[index] = {
-                    name: service.name,
-                    status: 'offline',
-                    response: 'Error en la conexión',
-                    timestamp: timestamp,
-                    color: '#e74c3c', // Rojo
-                    responseTimeMs: null
-                };
-                
-                // Agregar al historial
-                addToHistory(service.name, null, timestamp);
-                
-                completedRequests++;
-                if (completedRequests === services.length) {
-                    updateUI(results);
-                }
+            error: function() {
+                // $.ajax puede fallar porque la respuesta no incluye la cabecera CORS
+                // Access-Control-Allow-Origin, aunque el servidor sí haya respondido.
+                // Se reintenta con fetch en modo "no-cors" antes de dar el servicio
+                // por caído (ver limitaciones en probeReachable).
+                probeReachable(service.url, 5000).then(function(reachable) {
+                    const timestamp = new Date().toLocaleTimeString('es-ES');
+
+                    results[index] = reachable ? {
+                        name: service.name,
+                        status: 'online',
+                        response: 'Servidor responde (sin CORS, detalle no disponible)',
+                        timestamp: timestamp,
+                        color: '#3ba55c', // Verde
+                        responseTimeMs: null
+                    } : {
+                        name: service.name,
+                        status: 'offline',
+                        response: 'Error en la conexión',
+                        timestamp: timestamp,
+                        color: '#e74c3c', // Rojo
+                        responseTimeMs: null
+                    };
+
+                    // Agregar al historial
+                    addToHistory(service.name, null, timestamp);
+
+                    completedRequests++;
+                    if (completedRequests === services.length) {
+                        updateUI(results);
+                    }
+                });
             }
         });
     });
